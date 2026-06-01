@@ -1,0 +1,6 @@
+{
+  "name": "Nail It",
+  "description": "An interactive technical interview prep application. Choose any target role, seniority level, and technical stack to dynamically generate customized mock interviews, live coding assessments, MCQ trivia quizzes, recall flashcards, and comprehensive revision study guides.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
