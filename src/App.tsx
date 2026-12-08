@@ -28,29 +28,51 @@ const STACK_PRESETS = [
   }
 ];
 
-export default function App() {
-  // Load initial stack configuration from localStorage or default to SharePoint & .NET
-  const [targetStack, setTargetStack] = useState<TargetStack>(() => {
+const DEFAULT_STACK: TargetStack = {
+  role: "SharePoint & .NET Developer",
+  level: "Senior",
+  coreTech: ["SharePoint Online", "SPFx", ".NET / C#", "React"]
+};
+
+function loadSavedStack(): TargetStack {
+  try {
     const saved = localStorage.getItem("nail_it_target_stack");
     if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {
-        // Fallback below
+      const parsed: unknown = JSON.parse(saved);
+      if (
+        typeof parsed === "object" &&
+        parsed !== null &&
+        "role" in parsed &&
+        typeof parsed.role === "string" &&
+        "level" in parsed &&
+        typeof parsed.level === "string" &&
+        "coreTech" in parsed
+      ) {
+        const coreTech = parsed.coreTech;
+        if (Array.isArray(coreTech) && coreTech.every((technology): technology is string => typeof technology === "string")) {
+          return { role: parsed.role, level: parsed.level, coreTech };
+        }
       }
     }
-    return {
-      role: "SharePoint & .NET Developer",
-      level: "Senior",
-      coreTech: ["SharePoint Online", "SPFx", ".NET / C#", "React"]
-    };
-  });
+  } catch {
+    // Continue with the default profile if browser storage is unavailable or invalid.
+  }
+  return DEFAULT_STACK;
+}
+
+export default function App() {
+  const [targetStack, setTargetStack] = useState<TargetStack>(loadSavedStack);
+  const [storageWarning, setStorageWarning] = useState<string | null>(null);
 
   const [activeTab, setActiveTab] = useState<"interview" | "coding" | "trivia" | "flashcards" | "cheat-sheet">("interview");
   
   // Show setup onboarding form on first load if no saved stack exists
   const [showSetupPanel, setShowSetupPanel] = useState<boolean>(() => {
-    return !localStorage.getItem("nail_it_target_stack_initialized");
+    try {
+      return localStorage.getItem("nail_it_target_stack_initialized") !== "true";
+    } catch {
+      return true;
+    }
   });
 
   // Keep a local draft for the editing / customizing experience
@@ -64,8 +86,13 @@ export default function App() {
     setDraftRole(val.role);
     setDraftLevel(val.level);
     setDraftTechString(val.coreTech.join(", "));
-    localStorage.setItem("nail_it_target_stack", JSON.stringify(val));
-    localStorage.setItem("nail_it_target_stack_initialized", "true");
+    try {
+      localStorage.setItem("nail_it_target_stack", JSON.stringify(val));
+      localStorage.setItem("nail_it_target_stack_initialized", "true");
+      setStorageWarning(null);
+    } catch {
+      setStorageWarning("Your profile is active for this session, but browser storage is unavailable so it could not be saved.");
+    }
     setShowSetupPanel(false);
   };
 
@@ -77,7 +104,7 @@ export default function App() {
       .filter((t) => t.length > 0);
     
     applyStack({
-      role: draftRole || "Software Developer",
+      role: draftRole.trim() || "Software Developer",
       level: draftLevel || "Senior",
       coreTech: parsedTech.length > 0 ? parsedTech : ["React", "TypeScript"]
     });
@@ -85,7 +112,7 @@ export default function App() {
 
   const menuItems = [
     { id: "interview", label: "Mock Interview", icon: MessageSquare, desc: "AI Screener" },
-    { id: "coding", label: "Live Coding Sandbox", icon: Code2, desc: "Modular Challenges" },
+    { id: "coding", label: "Coding Challenges", icon: Code2, desc: "AI Code Review" },
     { id: "trivia", label: "Theoretical Trivia", icon: GraduationCap, desc: "Interactive Quiz" },
     { id: "flashcards", label: "Revision Flashcards", icon: Copy, desc: "Quick-Recall" },
     { id: "cheat-sheet", label: "Learning & Syllabuses", icon: BookOpen, desc: "Dynamic ReadMe" },
@@ -120,6 +147,11 @@ export default function App() {
 
       {/* Main Dashboard Area */}
       <main className="flex-value max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-6 flex-1" id="dashboard-container">
+        {storageWarning && (
+          <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            {storageWarning}
+          </p>
+        )}
         
         {/* Onboarding Dialog Card overlay or Top Setup Panel */}
         {showSetupPanel && (
@@ -227,13 +259,12 @@ export default function App() {
               <span className="bg-indigo-100 text-indigo-700 text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wide">
                 Target: {targetStack.level} {targetStack.role}
               </span>
-              <span className="text-xs text-slate-400 font-mono uppercase">EST. READINESS: 81%</span>
             </div>
             <h2 className="text-lg md:text-xl font-bold font-sans text-slate-900 leading-snug">
               Prepare to excel at your {targetStack.role} technical evaluation
             </h2>
             <p className="text-xs md:text-sm text-slate-500 leading-relaxed font-normal">
-              Simulate questions, compile incomplete placeholders, and study using interactive syllabus study guides customized to:{" "}
+              Practice interview questions, review code, and study with role-specific guides tailored to:{" "}
               <strong className="text-slate-700">{targetStack.coreTech.join(", ")}</strong>. Click "Customize Stack" in the navbar to change your focus at any time!
             </p>
           </div>
@@ -290,7 +321,7 @@ export default function App() {
             Simulator Stack: {targetStack.role}
           </span>
           <span className="hidden sm:inline">|</span>
-          <span>EST. READINESS: 81%</span>
+          <span>Interview practice workspace</span>
         </div>
         <div className="flex gap-4 sm:gap-6 text-[11px] text-slate-500 font-semibold font-mono">
           <a href="https://react.dev" target="_blank" rel="noreferrer" className="hover:text-indigo-600 transition-colors">React API Docs</a>

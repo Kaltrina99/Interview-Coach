@@ -180,7 +180,8 @@ export default function FlashcardsView({ targetStack }: { targetStack: TargetSta
 
   const currentCard = cards[currentIndex];
   const isMastered = currentCard ? masteredIds.has(currentCard.id) : false;
-  const progressPercent = cards.length > 0 ? Math.round((masteredIds.size / cards.length) * 100) : 0;
+  const masteredCount = cards.filter((card) => masteredIds.has(card.id)).length;
+  const progressPercent = cards.length > 0 ? Math.round((masteredCount / cards.length) * 100) : 0;
 
   return (
     <div className="bg-white rounded-xl shadow-xs border border-slate-100 p-6 space-y-6" id="flashcards-main">
@@ -310,7 +311,7 @@ export default function FlashcardsView({ targetStack }: { targetStack: TargetSta
           <div className="space-y-2">
             <div className="flex justify-between items-center text-xs font-semibold text-slate-500">
               <span>Deck Study Progress:</span>
-              <span className="font-mono text-slate-800">{progressPercent}%</span>
+              <span className="font-mono text-slate-800">{masteredCount} of {cards.length} ({progressPercent}%)</span>
             </div>
             <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
               <div

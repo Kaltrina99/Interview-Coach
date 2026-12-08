@@ -1,20 +1,49 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Nail It — Technical Interview Coach
 
-# Run and deploy your AI Studio app
+Nail It is a technical interview practice app for mock interviews, AI-assisted code reviews, multiple-choice quizzes, revision flashcards, and role-specific study guides. Choose a preset or configure a target role, seniority, and technology stack to tailor the practice content.
 
-This contains everything you need to run your app locally.
+## Requirements
 
-View your app in AI Studio: https://ai.studio/apps/66326fe2-ff3c-43c3-a48a-f87676efd2e8
+- Node.js 20 or later
+- npm
+- A Google Gemini API key for AI-generated content (the app's built-in practice content remains available without one)
 
-## Run Locally
+## Set up locally
 
-**Prerequisites:**  Node.js
+```bash
+npm install
+```
 
+Copy `.env.example` to `.env` and add your Gemini API key:
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+```dotenv
+GEMINI_API_KEY=your_api_key
+```
+
+Start the app:
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+## Production
+
+```bash
+npm run lint
+npm run build
+npm start
+```
+
+The server uses port `3000` by default and respects the `PORT` environment variable when deployed. Keep API keys in environment variables; never commit `.env` files.
+
+## Available scripts
+
+| Script | Description |
+| --- | --- |
+| `npm run dev` | Start the app with the Vite development server |
+| `npm run lint` | Run the TypeScript compiler without emitting files |
+| `npm run build` | Build the frontend and production server bundle |
+| `npm start` | Start the production server |
+| `npm run clean` | Remove generated build output |

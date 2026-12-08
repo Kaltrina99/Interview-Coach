@@ -206,8 +206,8 @@ export default function CodingChallenges({ targetStack }: { targetStack: TargetS
     <div className="bg-white rounded-xl shadow-xs border border-slate-100 p-6 space-y-6" id="coding-playground-main">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">Live Coding Mock Assessor</h2>
-          <p className="text-sm text-slate-500">Practice live technical interviews code challenges</p>
+          <h2 className="text-xl font-bold text-slate-900">Coding Challenge Review</h2>
+          <p className="text-sm text-slate-500">Practice interview challenges and receive AI-assisted feedback. Submitted code is reviewed, not executed.</p>
         </div>
         <button
           onClick={generateAIChallenge}
@@ -221,7 +221,7 @@ export default function CodingChallenges({ targetStack }: { targetStack: TargetS
       </div>
 
       {errorStatus && (
-        <div className="p-3 bg-rose-50 border border-rose-100 text-rose-800 rounded-lg text-xs flex items-center gap-2">
+        <div role="alert" className="p-3 bg-rose-50 border border-rose-100 text-rose-800 rounded-lg text-xs flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>{errorStatus}</span>
         </div>
@@ -315,7 +315,7 @@ export default function CodingChallenges({ targetStack }: { targetStack: TargetS
               id="btn-code-grade"
             >
               <Play className="h-4 w-4" />
-              {isGrading ? "Compiling and Scoring..." : "Submit and Grade Code"}
+              {isGrading ? "Reviewing Code..." : "Submit for AI Review"}
             </button>
           </div>
         </div>
@@ -333,7 +333,7 @@ export default function CodingChallenges({ targetStack }: { targetStack: TargetS
                 AI Rating Score: {gradingResult.score} / 100
               </span>
               <span className="text-xs text-slate-500 font-semibold font-mono">
-                Compiler Status: {gradingResult.compiled ? "🟢 Conceptually Valid / Success" : "🔴 Syntax Errors Found"}
+                AI syntax assessment: {gradingResult.compiled ? "No obvious syntax issues" : "Potential syntax issues"}
               </span>
             </div>
 
