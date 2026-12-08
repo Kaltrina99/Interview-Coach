@@ -10,7 +10,7 @@ dotenv.config();
 function getGeminiClient(): any {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey || apiKey === "MY_GEMINI_API_KEY") {
-    throw new Error("GEMINI_API_KEY is not defined. Please add your GEMINI_API_KEY in the Settings > Secrets panel.");
+    throw new Error("GEMINI_API_KEY is not configured. Add it to your environment or .env file to enable AI-generated content.");
   }
   const rawClient = new GoogleGenAI({
     apiKey: apiKey,
@@ -997,9 +997,13 @@ This dynamic revision ReadMe has been compiled to assist you in acing your techn
     });
   }
 
-  const PORT = 3000;
+  const portValue = process.env.PORT || "3000";
+  const PORT = Number(portValue);
+  if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
+    throw new Error(`Invalid PORT value "${portValue}". PORT must be an integer between 1 and 65535.`);
+  }
   app.listen(PORT, "0.0.0.0", () => {
-    console.log(`[BACKEND] Server listening perfectly on http://0.0.0.0:${PORT}`);
+    console.log(`[server] Listening on http://0.0.0.0:${PORT}`);
   });
 }
 
